@@ -1,14 +1,13 @@
 ﻿<Window x:Class="OsAssignment03.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:OsAssignment03"
-        xmlns:fa="http://schemas.fontawesome.io/icons/"
-        mc:Ignorable="d"
         Title="OS Assignment - Text Editor"
-        Height="600"
-        Width="1000">
+        Height="1116"
+        Width="1200"
+        MinHeight="700"
+        MinWidth="950"
+        Background="#F4F6F9"
+        WindowStartupLocation="CenterScreen">
 
     <Grid Margin="20">
 
@@ -16,101 +15,329 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="190"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Orientation="Horizontal"
-                    Grid.Row="0"
-                    Margin="0,0,0,20">
+        <!-- TOOLBAR -->
+        <Border Grid.Row="0"
+                Background="White"
+                CornerRadius="10"
+                Padding="12"
+                Margin="0,0,0,15">
 
-            <Button Width="100" Height="40" Margin="5"
-                    Click="New_Click">
-                <StackPanel Orientation="Horizontal">
-                    <fa:ImageAwesome Icon="FileText" Width="16" Height="16"/>
-                    <TextBlock Text=" New" Margin="8,0,0,0"/>
-                </StackPanel>
-            </Button>
+            <StackPanel Orientation="Horizontal">
 
-            <Button Width="100" Height="40" Margin="5"
-                    Click="Open_Click">
-                <StackPanel Orientation="Horizontal">
-                    <fa:ImageAwesome Icon="FolderOpen" Width="16" Height="16"/>
-                    <TextBlock Text=" Open" Margin="8,0,0,0"/>
-                </StackPanel>
-            </Button>
+                <TextBlock Text="TEXT EDITOR"
+               FontSize="18"
+               FontWeight="Bold"
+               Foreground="#263445"
+               VerticalAlignment="Center"
+               Margin="10,0,25,0"/>
 
-            <Button Width="100" Height="40" Margin="5"
-                    Click="Save_Click">
-                <StackPanel Orientation="Horizontal">
-                    <fa:ImageAwesome Icon="Save" Width="16" Height="16"/>
-                    <TextBlock Text=" Save" Margin="8,0,0,0"/>
-                </StackPanel>
-            </Button>
-            <Button Width="120" Height="40" Margin="5"
-        Click="ViewHistory_Click">
-                <TextBlock Text="View History"/>
-            </Button>
-        </StackPanel>
+                <Button Content="New"
+            Width="95"
+            Height="36"
+            Margin="4"
+            Click="New_Click"/>
 
-        <Grid Grid.Row="1" Margin="5,0,5,15">
+                <Button Content="Open File"
+            Width="110"
+            Height="36"
+            Margin="4"
+            Click="OpenFile_Click"/>
+
+                <Button Content="Clear All Files"
+            Width="125"
+            Height="36"
+            Margin="4"
+            Background="#FDECEC"
+            Foreground="#B42318"
+            Click="ClearAllFiles_Click"/>
+
+            </StackPanel>
+
+        </Border>
+
+        <!-- FILE CREATION -->
+        <Border Grid.Row="1"
+                Background="White"
+                CornerRadius="10"
+                Padding="12"
+                Margin="0,0,0,15">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="110"/>
+                    <ColumnDefinition Width="90"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBox x:Name="fileNameTextBox"
+                         Height="38"
+                         FontSize="14"
+                         Padding="10,5"
+                         VerticalContentAlignment="Center"/>
+
+                <Button Grid.Column="1"
+                        Content="Create File"
+                        Margin="8,0"
+                        Click="CreateFile_Click"/>
+
+                <Button Grid.Column="2"
+                        Content="Clear"
+                        Click="ClearFileName_Click"/>
+
+            </Grid>
+        </Border>
+
+        <!-- EDITOR AND FILE LIST -->
+        <Grid Grid.Row="2">
 
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="100"/>
-                <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="280"/>
             </Grid.ColumnDefinitions>
 
-            <TextBox x:Name="fileNameTextBox"
-                     Height="38"
-                     FontSize="15"
-                     Padding="8"
-                     VerticalContentAlignment="Center"
-                     Text="Enter file name..."/>
+            <!-- TEXT EDITOR -->
+            <Border Grid.Column="0"
+                    Background="White"
+                    CornerRadius="10"
+                    Padding="15"
+                    Margin="0,0,15,0">
 
-            <Button Grid.Column="1"
-                    Content="Create"
-                    Margin="5,0"
-                    Click="CreateFile_Click"/>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
 
-            <Button Grid.Column="2"
-                    Content="Clear"
-                    Margin="5,0"
-                    Click="ClearFileName_Click"/>
+                    <DockPanel Margin="0,0,0,12">
 
+                        <TextBlock Text="Editor"
+                                   FontSize="17"
+                                   FontWeight="SemiBold"
+                                   Foreground="#263445"/>
+
+                        <TextBlock Text="Plain Text"
+                                   DockPanel.Dock="Right"
+                                   Foreground="#8994A3"/>
+
+                    </DockPanel>
+
+                    <TextBox x:Name="editorTextBox"
+                             Grid.Row="1"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             AcceptsTab="True"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             FontSize="16"
+                             Padding="15"
+                             BorderThickness="1"
+                             BorderBrush="#E1E6ED"
+                             Background="#FCFDFE"
+                             VerticalContentAlignment="Top"
+                             TextChanged="EditorTextBox_TextChanged"/>
+
+                </Grid>
+            </Border>
+
+            <!-- OPEN FILES -->
+            <Border Grid.Column="1"
+                    Background="White"
+                    CornerRadius="10"
+                    Padding="12">
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="Open Files"
+                               FontSize="17"
+                               FontWeight="Bold"
+                               Foreground="#263445"
+                               Margin="3,3,3,15"/>
+
+                    <ScrollViewer Grid.Row="1"
+                                  VerticalScrollBarVisibility="Auto">
+
+                        <ItemsControl ItemsSource="{Binding OpenFiles}">
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+
+                                    <Border Background="#FFFFFF"
+                                            BorderBrush="#E5E9EF"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="10"
+                                            Margin="0,0,0,10"
+                                            Cursor="Hand"
+                                            MouseLeftButtonDown="FileCard_Click">
+
+                                        <StackPanel>
+
+                                            <TextBlock Text="{Binding FileId,
+                                                StringFormat='ID: {0}'}"
+                                                       FontSize="11"
+                                                       Foreground="#16845B"
+                                                       FontWeight="Bold"/>
+
+                                            <TextBlock Text="{Binding FileName}"
+                                                       FontSize="13"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#263445"
+                                                       Margin="0,3"/>
+
+                                            <TextBlock Text="{Binding CharacterCount,
+                                                StringFormat='{}{0} Characters'}"
+                                                       FontSize="11"
+                                                       Foreground="#718096"/>
+
+                                            <TextBlock Text="{Binding FileSize,
+                                                StringFormat='{}{0} Bytes'}"
+                                                       FontSize="11"
+                                                       Foreground="#718096"/>
+
+                                        </StackPanel>
+                                    </Border>
+
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+
+                        </ItemsControl>
+
+                    </ScrollViewer>
+                </Grid>
+            </Border>
         </Grid>
 
-        <!-- Text Editor -->
-        <TextBox x:Name="editorTextBox"
-                 Grid.Row="2"
-                 TextWrapping="Wrap"
-                 AcceptsReturn="True"
-                 AcceptsTab="True"
-                 VerticalScrollBarVisibility="Auto"
-                 HorizontalScrollBarVisibility="Auto"
-                 FontSize="16"
-                 Padding="10"
-                  Text="Enter text in editor"
-                 VerticalContentAlignment="Top"/>
+        <Border Grid.Row="3"
+                Background="White"
+                CornerRadius="10"
+                Padding="12"
+                Margin="0,15,0,0">
 
-        <Grid Grid.Row="3" Margin="5,10,5,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
 
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+                <DockPanel Margin="3,0,3,10">
 
-            <TextBlock x:Name="statusTextBlock"
-               Text="Ready"
-               Foreground="Gray"
-               VerticalAlignment="Center"/>
+                    <TextBlock Text="Linked List Visualization"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Foreground="#263445"/>
 
-            <TextBlock x:Name="characterCountTextBlock"
-               Grid.Column="1"
-               Text="Characters: 0"
-               FontWeight="SemiBold"
-               VerticalAlignment="Center"/>
+                    <TextBlock DockPanel.Dock="Right"
+                               Text="{Binding CurrentCharacterNodes.Count,
+                                      StringFormat='Nodes: {0}'}"
+                               Foreground="#16845B"
+                               FontWeight="SemiBold"/>
 
-        </Grid>
+                </DockPanel>
+
+                <ScrollViewer Grid.Row="1"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled">
+
+                    <ItemsControl ItemsSource="{Binding CurrentCharacterNodes}">
+
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+
+                                <Border Background="White"
+                BorderBrush="#E5E9EF"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="10"
+                Margin="0,0,0,10"
+                Cursor="Hand"
+                MouseLeftButtonDown="FileCard_Click">
+
+                                    <StackPanel>
+
+                                        <CheckBox Content="Visualize"
+                          IsChecked="{Binding IsSelectedForVisualization, Mode=TwoWay}"
+                          Click="FileSelection_Click"
+                          Margin="0,0,0,8"
+                          Foreground="#16845B"/>
+
+                                        <TextBlock Text="{Binding File.FileId,
+                                          StringFormat='ID: {0}'}"
+                           FontSize="11"
+                           Foreground="#16845B"
+                           FontWeight="Bold"/>
+
+                                        <TextBlock Text="{Binding File.FileName}"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="#263445"
+                           Margin="0,3"/>
+
+                                        <TextBlock Text="{Binding File.CharacterCount,
+                                          StringFormat='{}{0} Characters'}"
+                           FontSize="11"
+                           Foreground="#718096"/>
+
+                                        <TextBlock Text="{Binding File.FileSize,
+                                          StringFormat='{}{0} Bytes'}"
+                           FontSize="11"
+                           Foreground="#718096"/>
+
+                                    </StackPanel>
+
+                                </Border>
+
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+
+
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- STATUS BAR -->
+        <Border Grid.Row="4"
+                Background="White"
+                CornerRadius="8"
+                Padding="12"
+                Margin="0,15,0,0">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="statusTextBlock"
+                           Text="Ready"
+                           Foreground="#718096"
+                           VerticalAlignment="Center"/>
+
+                <TextBlock x:Name="characterCountTextBlock"
+                           Grid.Column="1"
+                           Text="Characters: 0"
+                           FontWeight="SemiBold"
+                           Foreground="#263445"
+                           VerticalAlignment="Center"/>
+
+            </Grid>
+        </Border>
 
     </Grid>
 </Window>

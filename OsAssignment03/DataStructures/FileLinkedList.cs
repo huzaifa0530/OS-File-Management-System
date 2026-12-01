@@ -1,142 +1,394 @@
 ﻿
-using System;
-using System.Collections.Generic;
 using OsAssignment03.Models;
+using System.Text;
 
 namespace OsAssignment03.DataStructures
 {
-    public class FileLinkedList
+    public class FileSystemLinkedList2
     {
-        public FileNode? Head { get; set; }
-        public FileNode? Tail { get; set; }
+        public FileSystemModel? Head { get; private set; }
+        public FileSystemModel? Tail { get; private set; }
+
         public int Count { get; private set; }
-        public void AddLast(FileNode file)
+
+        public int FileCount { get; private set; }
+
+        // Add a new file
+        public FileSystemModel AddFile(
+            int fileId,
+            string fileName,
+            string extension,
+            string filePath)
         {
-            if (file == null)
-                throw new ArgumentNullException(nameof(file));
+            if (fileId <= 0)
+                throw new ArgumentException("File ID must be positive.");
 
-            file.PreviousFile = Tail;
-            file.NextFile = null;
+            if (string.IsNullOrWhiteSpace(fileName))
+                throw new ArgumentException("File name is required.");
 
-            if (Head == null)
+            if (FindFile(fileId) != null)
+                throw new InvalidOperationException("File ID already exists.");
+
+            FileSystemModel file = new FileSystemModel
             {
-                Head = file;
-                Tail = file;
+                NodeType = FileSystemNodeType.File,
+                FileId = fileId,
+                FileName = fileName,
+                Extension = extension,
+                FilePath = filePath,
+                CreatedDate = DateTime.Now,
+                ModifiedDate = DateTime.Now
+            };
+
+            InsertAfter(Tail, file);
+
+            FileCount++;
+
+            return file;
+        }
+
+        // Add a character to a specific file
+        public void AddCharacter(int fileId, char character)
+        {
+            FileSystemModel file = FindFile(fileId)
+                ?? throw new KeyNotFoundException("File not found.");
+
+            FileSystemModel node = new FileSystemModel
+            {
+                NodeType = FileSystemNodeType.Character,
+                FileId = fileId,
+                Character = character
+            };
+
+            if (file.EndNode == null)
+            {
+                InsertAfter(file, node);
+
+                file.StartNode = node;
+                file.EndNode = node;
             }
             else
             {
-                Tail!.NextFile = file;
-                Tail = file;
+                InsertAfter(file.EndNode, node);
+                file.EndNode = node;
             }
 
-            Count++;
+            file.FileSize++;
+            file.ModifiedDate = DateTime.Now;
         }
-        public void AddFirst(FileNode file)
+
+        public void InsertCharacter(int fileId, int index, char character)
         {
-            if (file == null)
-                throw new ArgumentNullException(nameof(file));
+            FileSystemModel file = FindFile(fileId)
+                ?? throw new KeyNotFoundException("File not found.");
 
-            file.PreviousFile = null;
-            file.NextFile = Head;
+            if (index < 0 || index > file.FileSize)
+                throw new ArgumentOutOfRangeException(nameof(index));
 
-            if (Head == null)
+            FileSystemModel newNode = new FileSystemModel
             {
-                Head = file;
-                Tail = file;
-            }
-            else
+                NodeType = FileSystemNodeType.Character,
+                FileId = fileId,
+                Character = character
+            };
+
+            // insert at the beginning
+            if (index == 0)
             {
-                Head.PreviousFile = file;
-                Head = file;
+                if (file.StartNode == null)
+                {
+                    InsertAfter(file, newNode);
+                    file.StartNode = newNode;
+                    file.EndNode = newNode;
+                }
+                else // insert before biggining?
+                {
+                    FileSystemModel oldStart = file.StartNode;
+
+                    InsertAfter(oldStart.Previous, newNode);
+
+                    file.StartNode = newNode;
+                }
+            }
+            // insert at the end
+            else if (index == file.FileSize)
+            {
+                InsertAfter(file.EndNode, newNode);
+                file.EndNode = newNode;
+            }
+            else //insert in the middle
+            {
+                FileSystemModel current = file.StartNode!;
+
+                for (int i = 0; i < index - 1; i++)
+                {
+                    current = current.Next!;
+                }
+
+                InsertAfter(current, newNode);
             }
 
-            Count++;
+            file.FileSize++;
+            file.ModifiedDate = DateTime.Now;
         }
-        public FileNode? FindFile(int fileId)
+
+        // Find a file using its ID
+        public FileSystemModel? FindFile(int fileId)
         {
-            FileNode? current = Head;
+            FileSystemModel? current = Head;
 
             while (current != null)
             {
-                if (current.FileId == fileId)
-                    return current;
-
-                current = current.NextFile;
-            }
-
-            return null;
-        }
-        public FileNode? FindFile(string fileName)
-        {
-            FileNode? current = Head;
-
-            while (current != null)
-            {
-                if (string.Equals(
-                    current.FileName,
-                    fileName,
-                    StringComparison.OrdinalIgnoreCase))
+                if (current.NodeType == FileSystemNodeType.File &&
+                    current.FileId == fileId)
                 {
                     return current;
                 }
 
-                current = current.NextFile;
+                current = current.Next;
             }
 
             return null;
         }
-        public bool Remove(int fileId)
+
+        // Find a file using its name
+        public FileSystemModel? FindFile(string fileName)
         {
-            FileNode? file = FindFile(fileId);
+            FileSystemModel? current = Head;
+
+            while (current != null)
+            {
+                if (current.NodeType == FileSystemNodeType.File &&
+                    string.Equals(
+                        current.FileName,
+                        fileName,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    return current;
+                }
+
+                current = current.Next;
+            }
+
+            return null;
+        }
+
+        // Retrieve file content
+        public string GetFileContent(int fileId)
+        {
+            FileSystemModel file = FindFile(fileId)
+                ?? throw new KeyNotFoundException("File not found.");
+
+            StringBuilder content = new StringBuilder();
+
+            FileSystemModel? current = file.StartNode;
+
+            while (current != null)
+            {
+                content.Append(current.Character);
+
+                if (current == file.EndNode)
+                    break;
+
+                current = current.Next;
+            }
+
+            return content.ToString();
+        }
+
+        // Rename a file
+        public bool RenameFile(int fileId, string newName)
+        {
+            FileSystemModel? file = FindFile(fileId);
 
             if (file == null)
                 return false;
 
-            if (file.PreviousFile != null)
-                file.PreviousFile.NextFile = file.NextFile;
-            else
-                Head = file.NextFile;
+            if (string.IsNullOrWhiteSpace(newName))
+                throw new ArgumentException("File name is required.");
 
-            if (file.NextFile != null)
-                file.NextFile.PreviousFile = file.PreviousFile;
-            else
-                Tail = file.PreviousFile;
-
-            file.PreviousFile = null;
-            file.NextFile = null;
-            Count--;
+            file.FileName = newName;
+            file.ModifiedDate = DateTime.Now;
 
             return true;
         }
-        public List<FileNode> GetAllFiles()
-        {
-            List<FileNode> files = new List<FileNode>();
 
-            FileNode? current = Head;
+        // Delete a file and its content
+        public bool DeleteFile(int fileId)
+        {
+            FileSystemModel? file = FindFile(fileId);
+
+            if (file == null)
+                return false;
+
+            FileSystemModel? current = file.StartNode;
 
             while (current != null)
             {
-                files.Add(current);
-                current = current.NextFile;
+                FileSystemModel? next = current.Next;
+                bool isLastCharacter = current == file.EndNode;
+
+                RemoveNode(current);
+
+                if (isLastCharacter)
+                    break;
+
+                current = next;
+            }
+
+            RemoveNode(file);
+
+            FileCount--;
+
+            return true;
+        }
+
+        // Return all file metadata nodes
+        public List<FileSystemModel> GetAllFiles()
+        {
+            List<FileSystemModel> files = new List<FileSystemModel>();
+
+            FileSystemModel? current = Head;
+
+            while (current != null)
+            {
+                if (current.NodeType == FileSystemNodeType.File)
+                    files.Add(current);
+
+                current = current.Next;
             }
 
             return files;
         }
-        public void Clear()
+
+        // Insert a node after another node
+        private void InsertAfter(
+            FileSystemModel? previousNode,
+            FileSystemModel newNode)
         {
-            FileNode? current = Head;
+            if (previousNode == null)
+            {
+                newNode.Previous = null;
+                newNode.Next = Head;
+
+                if (Head != null)
+                    Head.Previous = newNode;
+                else
+                    Tail = newNode;
+
+                Head = newNode;
+            }
+            else
+            {
+                newNode.Previous = previousNode;
+                newNode.Next = previousNode.Next;
+
+                if (previousNode.Next != null)
+                    previousNode.Next.Previous = newNode;
+                else
+                    Tail = newNode;
+
+                previousNode.Next = newNode;
+            }
+
+            Count++;
+        }
+
+        // Remove a node from the linked list
+        private void RemoveNode(FileSystemModel node)
+        {
+            if (node.Previous != null)
+                node.Previous.Next = node.Next;
+            else
+                Head = node.Next;
+
+            if (node.Next != null)
+                node.Next.Previous = node.Previous;
+            else
+                Tail = node.Previous;
+
+            node.Previous = null;
+            node.Next = null;
+
+            Count--;
+        }
+
+        // Display the complete linked list
+        public string DisplayLinkedList()
+        {
+            StringBuilder result = new StringBuilder();
+
+            result.AppendLine("========== FILE SYSTEM LINKED LIST ==========");
+            result.AppendLine($"Total Nodes : {Count}");
+            result.AppendLine($"Total Files : {FileCount}");
+            result.AppendLine($"Head        : {Head?.NodeId ?? "NULL"}");
+            result.AppendLine($"Tail        : {Tail?.NodeId ?? "NULL"}");
+            result.AppendLine("---------------------------------------------");
+
+            FileSystemModel? current = Head;
+
             while (current != null)
             {
-                FileNode? next = current.NextFile;
+                result.AppendLine($"Node ID  : {current.NodeId}");
+                result.AppendLine($"Type     : {current.NodeType}");
 
-                current.PreviousFile = null;
-                current.NextFile = null;
+                if (current.NodeType == FileSystemNodeType.File)
+                {
+                    result.AppendLine($"File ID  : {current.FileId}");
+                    result.AppendLine($"Name     : {current.FileName}{current.Extension}");
+                    result.AppendLine($"Size     : {current.FileSize}");
+                    result.AppendLine($"Start    : {current.StartNode?.NodeId ?? "NULL"}");
+                    result.AppendLine($"End      : {current.EndNode?.NodeId ?? "NULL"}");
+                }
+                else
+                {
+                    result.AppendLine($"Character: {GetCharacterDisplay(current.Character)}");
+                }
+
+                result.AppendLine($"Previous : {current.Previous?.NodeId ?? "NULL"}");
+                result.AppendLine($"Next     : {current.Next?.NodeId ?? "NULL"}");
+                result.AppendLine("---------------------------------------------");
+
+                current = current.Next;
+            }
+
+            return result.ToString();
+        }
+
+        private static string GetCharacterDisplay(char character)
+        {
+            return character switch
+            {
+                '\n' => "\\n (New Line)",
+                '\r' => "\\r (Carriage Return)",
+                '\t' => "\\t (Tab)",
+                ' ' => "[SPACE]",
+                _ => character.ToString()
+            };
+        }
+
+        // Clear the entire linked list
+        public void Clear()
+        {
+            FileSystemModel? current = Head;
+
+            while (current != null)
+            {
+                FileSystemModel? next = current.Next;
+
+                current.Previous = null;
+                current.Next = null;
+                current.StartNode = null;
+                current.EndNode = null;
 
                 current = next;
             }
+
             Head = null;
             Tail = null;
+
             Count = 0;
+            FileCount = 0;
         }
     }
 }
