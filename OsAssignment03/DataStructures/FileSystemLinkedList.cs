@@ -185,29 +185,36 @@ namespace OsAssignment03.DataStructures
             file.CharacterCount++;
             file.ModifiedDate = DateTime.Now;
         }
-        public FileSystemModel FindFile(int fileId)
+        public FileSystemModel? FindFile(int fileId)
         {
-            FileSystemModel current = Head;
+            FileSystemModel? current = Head;
+
             while (current != null)
             {
-                if (current.NodeType==FileSystemNodeType.File && current.FileId== fileId)
+                if (current.NodeType == FileSystemNodeType.File &&
+                    current.FileId == fileId)
                 {
                     return current;
                 }
+
                 current = current.Next;
             }
+
             return null;
         }
 
         public string GetFileContent(int fileId)
         {
-            FileSystemModel file = FindFile(fileId);
+            FileSystemModel? file = FindFile(fileId);
+
+            if (file == null)
+                throw new KeyNotFoundException($"File with ID {fileId} was not found.");
 
             StringBuilder content = new StringBuilder();
 
             FileSystemModel? current = file.StartNode;
 
-        while (current != null)
+            while (current != null)
             {
                 content.Append(current.Character);
 

@@ -1,16 +1,11 @@
-﻿
-using OsAssignment03.Models;
+﻿using OsAssignment03.Models;
 using OsAssignment03.Services;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.IO;
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-
 namespace OsAssignment03
 {
     public partial class MainWindow : Window
@@ -18,7 +13,6 @@ namespace OsAssignment03
         private readonly FileService _fileService = new();
 
         private readonly HashSet<int> _selectedFileIds = new();
-
         private FileSystemModel? _currentFile;
         private bool _isLoadingFile;
 
@@ -37,7 +31,6 @@ namespace OsAssignment03
             UpdateCharacterCount();
         }
 
-        // Add a file to the UI without adding duplicate cards.
         private void AddOrUpdateFile(
             FileSystemModel file,
             bool selectForVisualization = true)
@@ -123,7 +116,6 @@ namespace OsAssignment03
             }
         }
 
-        // Open one or multiple existing files.
         private void OpenFile_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -139,7 +131,6 @@ namespace OsAssignment03
                     AddOrUpdateFile(file);
                 }
 
-                // First selected file becomes the active editor file.
                 _currentFile = files[0];
 
                 _isLoadingFile = true;
@@ -173,7 +164,6 @@ namespace OsAssignment03
             }
         }
 
-        // Clicking a file card opens it in the editor.
         private void FileCard_Click(
             object sender,
             MouseButtonEventArgs e)
@@ -204,7 +194,6 @@ namespace OsAssignment03
                 $"Editing: {item.File.FileName}{item.File.Extension}";
         }
 
-        // Checkbox controls which files appear in visualization.
         private void FileSelection_Click(
             object sender,
             RoutedEventArgs e)
@@ -239,10 +228,8 @@ namespace OsAssignment03
             if (result != MessageBoxResult.Yes)
                 return;
 
-            // Clear the global linked list.
             _fileService.ClearAllFiles();
 
-            // Clear application collections.
             OpenFiles.Clear();
             CurrentCharacterNodes.Clear();
             _selectedFileIds.Clear();
@@ -303,12 +290,10 @@ namespace OsAssignment03
             }
         }
 
-        // Builds one combined visualization from selected files.
         private void RefreshNodeVisualization()
         {
             CurrentCharacterNodes.Clear();
 
-            // GetFiles() returns files in global linked-list order.
             List<FileSystemModel> allFiles = _fileService.GetFiles();
 
             foreach (FileSystemModel file in allFiles)
@@ -316,7 +301,6 @@ namespace OsAssignment03
                 if (!_selectedFileIds.Contains(file.FileId))
                     continue;
 
-                // Add a visual heading before each file's characters.
                 CurrentCharacterNodes.Add(
                     VisualizationItem.CreateHeader(file));
 
@@ -341,7 +325,6 @@ namespace OsAssignment03
             }
         }
 
-        // File card wrapper: UI selection is kept outside the linked list.
         public class FileCardItem : INotifyPropertyChanged
         {
             private FileSystemModel _file;
@@ -386,7 +369,6 @@ namespace OsAssignment03
             }
         }
 
-        // Display model for the combined visualization.
         public class VisualizationItem
         {
             public bool IsFileHeader { get; set; }
@@ -427,6 +409,21 @@ namespace OsAssignment03
                         node.Next?.NodeId ?? "NULL"
                 };
             }
+        }
+
+        private void RunCriticalSectionTest_Click(object sender, RoutedEventArgs e)
+        {
+            string text = editorTextBox.Text.Replace("\r", "").Replace("\n", "");
+
+            if (text.Length < 2)
+            {
+                MessageBox.Show(
+                    "Type at least 2 characters in the editor first.",
+                    "Critical Section Test");
+                return;
+            }
+
+            new CriticalSectionWindow(text) { Owner = this }.ShowDialog();
         }
     }
 }

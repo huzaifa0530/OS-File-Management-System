@@ -6,16 +6,16 @@
         Width="1200"
         MinHeight="700"
         MinWidth="950"
+                WindowState="Maximized"
         Background="#F4F6F9"
         WindowStartupLocation="CenterScreen">
 
     <Grid Margin="20">
-
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="190"/>
+            <RowDefinition Height="2*"/>
+            <RowDefinition Height="1*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
@@ -25,38 +25,42 @@
                 CornerRadius="10"
                 Padding="12"
                 Margin="0,0,0,15">
-
             <StackPanel Orientation="Horizontal">
 
                 <TextBlock Text="TEXT EDITOR"
-               FontSize="18"
-               FontWeight="Bold"
-               Foreground="#263445"
-               VerticalAlignment="Center"
-               Margin="10,0,25,0"/>
+                           FontSize="18"
+                           FontWeight="Bold"
+                           Foreground="#263445"
+                           VerticalAlignment="Center"
+                           Margin="10,0,25,0"/>
 
                 <Button Content="New"
-            Width="95"
-            Height="36"
-            Margin="4"
-            Click="New_Click"/>
+                        Width="95"
+                        Height="36"
+                        Margin="4"
+                        Click="New_Click"/>
 
                 <Button Content="Open File"
-            Width="110"
-            Height="36"
-            Margin="4"
-            Click="OpenFile_Click"/>
+                        Width="110"
+                        Height="36"
+                        Margin="4"
+                        Click="OpenFile_Click"/>
 
                 <Button Content="Clear All Files"
-            Width="125"
-            Height="36"
-            Margin="4"
-            Background="#FDECEC"
-            Foreground="#B42318"
-            Click="ClearAllFiles_Click"/>
+                        Width="125"
+                        Height="36"
+                        Margin="4"
+                        Background="#FDECEC"
+                        Foreground="#B42318"
+                        Click="ClearAllFiles_Click"/>
 
+                <Button Content="Run Critical Section Test"
+                        Width="190"
+                        Height="36"
+                        Margin="4"
+                        Background="#E8F5EE"
+                        Click="RunCriticalSectionTest_Click"/>
             </StackPanel>
-
         </Border>
 
         <!-- FILE CREATION -->
@@ -65,7 +69,6 @@
                 CornerRadius="10"
                 Padding="12"
                 Margin="0,0,0,15">
-
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -87,13 +90,11 @@
                 <Button Grid.Column="2"
                         Content="Clear"
                         Click="ClearFileName_Click"/>
-
             </Grid>
         </Border>
 
         <!-- EDITOR AND FILE LIST -->
         <Grid Grid.Row="2">
-
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="280"/>
@@ -105,7 +106,6 @@
                     CornerRadius="10"
                     Padding="15"
                     Margin="0,0,15,0">
-
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -113,7 +113,6 @@
                     </Grid.RowDefinitions>
 
                     <DockPanel Margin="0,0,0,12">
-
                         <TextBlock Text="Editor"
                                    FontSize="17"
                                    FontWeight="SemiBold"
@@ -122,7 +121,6 @@
                         <TextBlock Text="Plain Text"
                                    DockPanel.Dock="Right"
                                    Foreground="#8994A3"/>
-
                     </DockPanel>
 
                     <TextBox x:Name="editorTextBox"
@@ -139,7 +137,6 @@
                              Background="#FCFDFE"
                              VerticalContentAlignment="Top"
                              TextChanged="EditorTextBox_TextChanged"/>
-
                 </Grid>
             </Border>
 
@@ -148,7 +145,6 @@
                     Background="White"
                     CornerRadius="10"
                     Padding="12">
-
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -163,13 +159,10 @@
 
                     <ScrollViewer Grid.Row="1"
                                   VerticalScrollBarVisibility="Auto">
-
                         <ItemsControl ItemsSource="{Binding OpenFiles}">
-
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-
-                                    <Border Background="#FFFFFF"
+                                    <Border Background="White"
                                             BorderBrush="#E5E9EF"
                                             BorderThickness="1"
                                             CornerRadius="8"
@@ -177,50 +170,47 @@
                                             Margin="0,0,0,10"
                                             Cursor="Hand"
                                             MouseLeftButtonDown="FileCard_Click">
-
                                         <StackPanel>
+                                            <CheckBox Content="Visualize"
+                                                      IsChecked="{Binding IsSelectedForVisualization, Mode=TwoWay}"
+                                                      Click="FileSelection_Click"
+                                                      Margin="0,0,0,8"
+                                                      Foreground="#16845B"/>
 
-                                            <TextBlock Text="{Binding FileId,
-                                                StringFormat='ID: {0}'}"
+                                            <TextBlock Text="{Binding File.FileId, StringFormat='ID: {0}'}"
                                                        FontSize="11"
                                                        Foreground="#16845B"
                                                        FontWeight="Bold"/>
 
-                                            <TextBlock Text="{Binding FileName}"
+                                            <TextBlock Text="{Binding File.FileName}"
                                                        FontSize="13"
                                                        FontWeight="SemiBold"
                                                        Foreground="#263445"
                                                        Margin="0,3"/>
 
-                                            <TextBlock Text="{Binding CharacterCount,
-                                                StringFormat='{}{0} Characters'}"
+                                            <TextBlock Text="{Binding File.CharacterCount, StringFormat='{}{0} Characters'}"
                                                        FontSize="11"
                                                        Foreground="#718096"/>
 
-                                            <TextBlock Text="{Binding FileSize,
-                                                StringFormat='{}{0} Bytes'}"
+                                            <TextBlock Text="{Binding File.FileSize, StringFormat='{}{0} Bytes'}"
                                                        FontSize="11"
                                                        Foreground="#718096"/>
-
                                         </StackPanel>
                                     </Border>
-
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
-
                         </ItemsControl>
-
                     </ScrollViewer>
                 </Grid>
             </Border>
         </Grid>
 
+        <!-- LINKED LIST VISUALIZATION -->
         <Border Grid.Row="3"
                 Background="White"
                 CornerRadius="10"
                 Padding="12"
                 Margin="0,15,0,0">
-
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -228,84 +218,109 @@
                 </Grid.RowDefinitions>
 
                 <DockPanel Margin="3,0,3,10">
-
                     <TextBlock Text="Linked List Visualization"
                                FontSize="16"
                                FontWeight="Bold"
                                Foreground="#263445"/>
 
                     <TextBlock DockPanel.Dock="Right"
-                               Text="{Binding CurrentCharacterNodes.Count,
-                                      StringFormat='Nodes: {0}'}"
+                               Text="{Binding CurrentCharacterNodes.Count, StringFormat='Nodes: {0}'}"
                                Foreground="#16845B"
                                FontWeight="SemiBold"/>
-
                 </DockPanel>
 
                 <ScrollViewer Grid.Row="1"
                               HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Disabled">
-
                     <ItemsControl ItemsSource="{Binding CurrentCharacterNodes}">
-
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="Horizontal"/>
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
 
-
-
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
+                                <Border Width="175"
+                                        Margin="0,0,10,0"
+                                        Padding="10"
+                                        Background="#F8FAFC"
+                                        BorderBrush="#DCE4EC"
+                                        BorderThickness="1"
+                                        CornerRadius="8">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Width" Value="175"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsFileHeader}" Value="True">
+                                                    <Setter Property="Width" Value="250"/>
+                                                    <Setter Property="Background" Value="#E8F5EE"/>
+                                                    <Setter Property="BorderBrush" Value="#16845B"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
 
-                                <Border Background="White"
-                BorderBrush="#E5E9EF"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="10"
-                Margin="0,0,0,10"
-                Cursor="Hand"
-                MouseLeftButtonDown="FileCard_Click">
+                                    <Grid>
+                                        <!-- FILE HEADING -->
+                                        <TextBlock Text="{Binding HeaderText}"
+                                                   FontSize="14"
+                                                   FontWeight="Bold"
+                                                   Foreground="#106749"
+                                                   TextWrapping="Wrap"
+                                                   VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFileHeader}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
 
-                                    <StackPanel>
+                                        <!-- CHARACTER NODE DETAILS -->
+                                        <StackPanel>
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFileHeader}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
 
-                                        <CheckBox Content="Visualize"
-                          IsChecked="{Binding IsSelectedForVisualization, Mode=TwoWay}"
-                          Click="FileSelection_Click"
-                          Margin="0,0,0,8"
-                          Foreground="#16845B"/>
+                                            <TextBlock Text="{Binding Character}"
+                                                       FontSize="25"
+                                                       FontWeight="Bold"
+                                                       Foreground="#16845B"
+                                                       HorizontalAlignment="Center"
+                                                       Margin="0,0,0,5"/>
 
-                                        <TextBlock Text="{Binding File.FileId,
-                                          StringFormat='ID: {0}'}"
-                           FontSize="11"
-                           Foreground="#16845B"
-                           FontWeight="Bold"/>
+                                            <TextBlock Text="{Binding NodeId, StringFormat='Address: {0}'}"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#263445"
+                                                       Margin="0,3,0,5"/>
 
-                                        <TextBlock Text="{Binding File.FileName}"
-                           FontSize="13"
-                           FontWeight="SemiBold"
-                           Foreground="#263445"
-                           Margin="0,3"/>
+                                            <TextBlock Text="{Binding PreviousNodeId, StringFormat='Prev: {0}'}"
+                                                       FontSize="10"
+                                                       Foreground="#64748B"
+                                                       TextTrimming="CharacterEllipsis"/>
 
-                                        <TextBlock Text="{Binding File.CharacterCount,
-                                          StringFormat='{}{0} Characters'}"
-                           FontSize="11"
-                           Foreground="#718096"/>
-
-                                        <TextBlock Text="{Binding File.FileSize,
-                                          StringFormat='{}{0} Bytes'}"
-                           FontSize="11"
-                           Foreground="#718096"/>
-
-                                    </StackPanel>
-
+                                            <TextBlock Text="{Binding NextNodeId, StringFormat='Next: {0}'}"
+                                                       FontSize="10"
+                                                       Foreground="#64748B"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Grid>
                                 </Border>
-
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
-
-
                     </ItemsControl>
                 </ScrollViewer>
             </Grid>
@@ -317,7 +332,6 @@
                 CornerRadius="8"
                 Padding="12"
                 Margin="0,15,0,0">
-
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -335,9 +349,7 @@
                            FontWeight="SemiBold"
                            Foreground="#263445"
                            VerticalAlignment="Center"/>
-
             </Grid>
         </Border>
-
     </Grid>
 </Window>

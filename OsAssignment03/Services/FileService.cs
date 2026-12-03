@@ -12,7 +12,7 @@ namespace OsAssignment03.Services
     public class FileService
     {
         private readonly FileSystemLinkedList _fileSystemLinkedList;
-
+        private readonly object _listLock = new object();
         public FileService()
         {
             _fileSystemLinkedList = new FileSystemLinkedList();
@@ -61,12 +61,17 @@ namespace OsAssignment03.Services
             {
             }
 
-            FileSystemModel file = _fileSystemLinkedList.AddFile(
-                GenerateFileId(),
-                Path.GetFileNameWithoutExtension(fileName),
-                filePath,
-                Path.GetExtension(fileName)
-            );
+            FileSystemModel file;
+
+            lock (_listLock)
+            {
+                file = _fileSystemLinkedList.AddFile(
+                    GenerateFileId(),
+                    Path.GetFileNameWithoutExtension(fileName),
+                    filePath,
+                    Path.GetExtension(fileName)
+                );
+            }
 
             UpdateMetadata(file);
 
@@ -75,38 +80,50 @@ namespace OsAssignment03.Services
 
         public List<FileSystemModel> GetFiles()
         {
-            return _fileSystemLinkedList.GetAllFiles();
+            lock (_listLock)
+            {
+                return _fileSystemLinkedList.GetAllFiles();
+            }
         }
 
         public List<FileSystemModel> GetCharacterNodes(int fileId)
         {
-            return _fileSystemLinkedList.GetCharacterNodes(fileId);
+            lock (_listLock)
+            {
+                return _fileSystemLinkedList.GetCharacterNodes(fileId);
+            }
         }
 
         public string GetFileContent(int fileId)
         {
-            return _fileSystemLinkedList.GetFileContent(fileId);
+            lock (_listLock)
+            {
+                return _fileSystemLinkedList.GetFileContent(fileId);
+            }
         }
-
         public void UpdateFileContent(int fileId, string content)
         {
-            _fileSystemLinkedList.UpdateFileContent(fileId, content);
+            lock (_listLock)
+            {
+                _fileSystemLinkedList.UpdateFileContent(fileId, content);
+            }
         }
 
         public void SaveFile(int fileId)
         {
-            FileSystemModel file =
-                _fileSystemLinkedList.FindFile(fileId)
-                ?? throw new FileNotFoundException("File not found.");
+            lock (_listLock)
+            {
+                FileSystemModel file =
+                    _fileSystemLinkedList.FindFile(fileId)
+                    ?? throw new FileNotFoundException("File not found.");
 
-            string content = _fileSystemLinkedList.GetFileContent(fileId);
+                string content = _fileSystemLinkedList.GetFileContent(fileId);
 
-            File.WriteAllText(file.FilePath, content);
+                File.WriteAllText(file.FilePath, content);
 
-            UpdateMetadata(file);
+                UpdateMetadata(file);
+            }
         }
-
-        // Open multiple existing text files.
         public List<FileSystemModel> OpenFiles()
         {
             OpenFileDialog dialog = new OpenFileDialog
@@ -130,7 +147,6 @@ namespace OsAssignment03.Services
             return files;
         }
 
-        // Open one existing text file.
         public FileSystemModel? OpenFile()
         {
             OpenFileDialog dialog = new OpenFileDialog
@@ -151,7 +167,6 @@ namespace OsAssignment03.Services
         {
             string fullPath = Path.GetFullPath(filePath);
 
-            // Prevent duplicate entries in the global linked list.
             FileSystemModel? existingFile = _fileSystemLinkedList
                 .GetAllFiles()
                 .FirstOrDefault(file =>
@@ -205,11 +220,11 @@ namespace OsAssignment03.Services
             file.ModifiedDate = info.LastWriteTime;
         }
 
-        // Clears only application memory.
-        // Physical files remain untouched.
         public void ClearAllFiles()
         {
             _fileSystemLinkedList.ClearAll();
         }
+
+
     }
 }
